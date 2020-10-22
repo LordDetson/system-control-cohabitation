@@ -26,7 +26,7 @@ public class SecurityConfiguration extends WebSecurityConfigurerAdapter {
     protected void configure(HttpSecurity http) throws Exception {
         http
                 .authorizeRequests()
-                    .antMatchers("/singup").not().fullyAuthenticated()
+                    .antMatchers("/registration").not().fullyAuthenticated()
                     .antMatchers("/css/**").not().fullyAuthenticated()
                     .antMatchers("/js/**").not().fullyAuthenticated()
                     .antMatchers("/admin/**").hasRole(Role.ADMIN.getAuthority())

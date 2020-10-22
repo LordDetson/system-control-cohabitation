@@ -1,5 +1,6 @@
 package by.babanin.scc.controller;
 
+import by.babanin.scc.controller.form.UserForm;
 import by.babanin.scc.domain.User;
 import by.babanin.scc.service.UserService;
 import org.springframework.stereotype.Controller;
@@ -22,34 +23,42 @@ public class UserController {
         this.userService = userService;
     }
 
-    @GetMapping("/singup")
+    @GetMapping("/registration")
     private String getEmptyUser(Model model) {
-        model.addAttribute("user", new User());
-        return "singUp";
+        model.addAttribute("userForm", new UserForm());
+        return "registration";
     }
 
-    @PostMapping("/singup")
-    private String singUp(
-            @ModelAttribute @Valid User user,
+    @PostMapping("/registration")
+    private String register(
+            @ModelAttribute @Valid UserForm userForm,
             BindingResult bindingResult,
             HttpServletRequest request,
             Model model
     ) {
         if (bindingResult.hasErrors()) {
-            return "singUp";
+            return "registration";
         }
-        if (!user.getPassword().equals(user.getPasswordConfirm())) {
-            return revertWithMessage(user, model, "Password not confirmed");
+        if (!userForm.getPassword().equals(userForm.getPasswordConfirm())) {
+            return revertWithMessage(userForm, model, "Password not confirmed");
         }
+        User user = User.builder()
+                .firstName(userForm.getFirstName())
+                .lastName(userForm.getLastName())
+                .username(userForm.getUsername())
+                .email(userForm.getEmail())
+                .password(userForm.getPassword())
+                .currency(userForm.getCurrency().get())
+                .build();
         if (!userService.saveUser(user, Monetary.getCurrency(request.getLocale()))) {
-            return revertWithMessage(user, model, user.getUsername() + " username exist!");
+            return revertWithMessage(userForm, model, userForm.getUsername() + " username exist!");
         }
         return "redirect:/login";
     }
 
-    private String revertWithMessage(User user, Model model, String message) {
-        model.addAttribute("user", user);
+    private String revertWithMessage(UserForm userForm, Model model, String message) {
+        model.addAttribute("userForm", userForm);
         model.addAttribute("message", message);
-        return "singUp";
+        return "registration";
     }
 }

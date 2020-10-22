@@ -38,10 +38,10 @@ public class User implements UserDetails {
     private String username;
 
     @Column(nullable = false)
-    private String password;
+    private String email;
 
-    @Transient
-    private String passwordConfirm;
+    @Column(nullable = false)
+    private String password;
 
     @ElementCollection(targetClass = Role.class, fetch = FetchType.EAGER)
     @CollectionTable(name = "user_role", joinColumns = @JoinColumn(name = "user_id"))
