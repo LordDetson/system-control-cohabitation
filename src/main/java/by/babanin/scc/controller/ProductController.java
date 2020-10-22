@@ -29,7 +29,6 @@ public class ProductController {
                 .name(productForm.getName())
                 .quantity(productForm.getQuantity())
                 .cost(Money.of(productForm.getCost(), user.getCurrency()))
-                .owner(productForm.getOwner())
                 .build();
         productRepository.save(product);
         return "redirect:/products";

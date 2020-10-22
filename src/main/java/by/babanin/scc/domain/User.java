@@ -9,6 +9,7 @@ import javax.money.CurrencyUnit;
 import javax.persistence.*;
 import javax.validation.constraints.Size;
 import java.util.Collection;
+import java.util.List;
 import java.util.Set;
 import java.util.StringJoiner;
 
@@ -49,6 +50,18 @@ public class User implements UserDetails {
 
     @Convert(converter = CurrencyConverter.class)
     private CurrencyUnit currency;
+
+    @ManyToMany(mappedBy = "managers")
+    private Set<Apartment> managedApartments;
+
+    @ManyToMany(mappedBy = "cohabitants")
+    private Set<Apartment> apartments;
+
+    @OneToMany(mappedBy = "purchaser")
+    private List<Product> purchasedProducts;
+
+    @ManyToMany(mappedBy = "owners")
+    private List<Product> products;
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
