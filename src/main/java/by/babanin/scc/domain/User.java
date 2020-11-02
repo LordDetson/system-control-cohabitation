@@ -48,6 +48,7 @@ public class User implements UserDetails {
     @Enumerated(value = EnumType.STRING)
     private Set<Role> roles;
 
+    @Column(nullable = false)
     @Convert(converter = CurrencyConverter.class)
     private CurrencyUnit currency;
 
@@ -90,5 +91,13 @@ public class User implements UserDetails {
     @Override
     public boolean isEnabled() {
         return true;
+    }
+
+    public boolean equalsId(Long id) {
+        return id.equals(getId());
+    }
+
+    public boolean isAdmin() {
+        return getRoles().contains(Role.ADMIN);
     }
 }

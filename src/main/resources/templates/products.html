@@ -6,7 +6,7 @@
 </head>
 <body>
 <div>
-    <h1 th:inline="text">Hello [[${fullName}]]!</h1>
+    <h1 th:inline="text">Hello <a th:href="@{/profile/{id}(id=${id})}">[[${fullName}]]</a>!</h1>
     <form th:action="@{/logout}" method="post">
         <input type="submit" value="Sign Out"/>
     </form>

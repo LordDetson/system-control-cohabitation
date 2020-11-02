@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
+<head>
+    <th:block th:insert="~{bootstrap/insertStylesheet :: css}"/>
+    <title>Profile editor</title>
+</head>
+<body>
+<div class="container">
+    <div class="row">
+        <div class="col">
+            <h1 class="h3 mb-3 font-weight-normal">Profile Editor</h1>
+        </div>
+    </div>
+    <div class="row" th:if="${message != null}">
+        <div class="col alert alert-danger" role="alert">
+            <span th:text="${message}"/>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <form action="#" th:action="@{/profile/{id}/edit(id=${userForm.id})}" th:object="${userForm}" method="post">
+                <div class="form-group row">
+                    <label for="firstName" class="col-sm-2 col-form-label">First name:</label>
+                    <div class="col-sm-10">
+                        <input id="firstName" class="form-control" type="text" th:field="*{firstName}" th:value="*{firstName}" required autofocus>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label for="lastName" class="col-sm-2 col-form-label">Last name:</label>
+                    <div class="col-sm-10">
+                        <input id="lastName" class="form-control" type="text" th:field="*{lastName}" th:value="*{lastName}" required>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label for="currency" class="col-sm-2 col-form-label">Default currency:</label>
+                    <div class="col-sm-10">
+                        <select class="form-control" id="currency" th:field="*{currency}">
+                            <option th:each="currency : ${T(by.babanin.scc.domain.SupportCurrency).values()}"
+                                    th:value="${currency}" th:text="${currency}"></option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label for="username" class="col-sm-2 col-form-label">Username:</label>
+                    <div class="col-sm-10">
+                        <input id="username" class="form-control" type="text" th:field="*{username}" th:value="*{username}" required>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label for="email" class="col-sm-2 col-form-label">Email:</label>
+                    <div class="col-sm-10">
+                        <input id="email" class="form-control" type="text" th:field="*{email}" th:value="*{email}" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-lg btn-primary btn-block">Save</button>
+            </form>
+        </div>
+    </div>
+</div>
+<th:block th:insert="~{bootstrap/insertStylesheet :: js}"/>
+</body>
+</html>

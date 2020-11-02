@@ -3,15 +3,16 @@ package by.babanin.scc.service;
 import by.babanin.scc.domain.Role;
 import by.babanin.scc.domain.User;
 import by.babanin.scc.repository.UserRepository;
-import org.springframework.security.core.userdetails.UserDetails;
+import by.babanin.scc.service.exception.UserIdNotFoundException;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import javax.money.CurrencyUnit;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 @Service
 public class UserService implements UserDetailsService {
@@ -25,37 +26,69 @@ public class UserService implements UserDetailsService {
     }
 
     @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        User user = userRepository.findByUsername(username);
-        if (user == null) {
-            throw new UsernameNotFoundException(username + " user not found");
-        }
-        return user;
+    public User loadUserByUsername(String username) throws UsernameNotFoundException {
+        Optional<User> userOptional = userRepository.findByUsername(username);
+        return userOptional.orElseThrow(() -> new UsernameNotFoundException(username + " user isn't found"));
     }
 
-    public boolean saveUser(User user, CurrencyUnit currency) {
-        User userFromDB = userRepository.findByUsername(user.getUsername());
-        if (userFromDB != null) {
+    public boolean add(User user) {
+        return add(user, Collections.singleton(Role.USER));
+    }
+
+    public boolean add(User user, Set<Role> roles) {
+        if (existUsername(user.getUsername())) {
             return false;
         }
-        user.setRoles(Collections.singleton(Role.USER));
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
-        if (currency != null) {
-            user.setCurrency(currency);
+        user.setPassword(encodePassword(user.getPassword()));
+        user.setRoles(roles);
+        userRepository.save(user);
+        return true;
+    }
+
+    private boolean existUsername(String username) {
+        return userRepository.findByUsername(username).isPresent();
+    }
+
+    public boolean updateWithoutPasswordAndRole(User user) {
+        User userFromDB = get(user.getId());
+        if (!userFromDB.getUsername().equals(user.getUsername()) && existUsername(user.getUsername())) {
+            return false;
+        }
+        if(user.getPassword() == null || user.getPassword().isEmpty()) {
+            user.setPassword(get(user.getId()).getPassword());
+        }
+        if(user.getRoles() == null || user.getRoles().isEmpty()) {
+            user.setRoles(userFromDB.getRoles());
         }
         userRepository.save(user);
         return true;
     }
 
-    public boolean deleteUser(Long userId) {
-        if (userRepository.findById(userId).isPresent()) {
-            userRepository.deleteById(userId);
-            return true;
-        }
-        return false;
+    public boolean updatePassword(Long id, String password) {
+        User userFromDB = get(id);
+        userFromDB.setPassword(encodePassword(password));
+        userRepository.save(userFromDB);
+        return true;
+    }
+
+    public User get(Long id) throws UserIdNotFoundException {
+        Optional<User> userById = userRepository.findById(id);
+        return userById.orElseThrow(() -> new UserIdNotFoundException(id));
+    }
+
+    public void delete(Long id) {
+        userRepository.delete(get(id));
     }
 
     public List<User> allUsers() {
         return userRepository.findAll();
+    }
+
+    public String encodePassword(String password) {
+        return passwordEncoder.encode(password);
+    }
+
+    public boolean matchesPassword(CharSequence rawPassword, Long id) {
+        return passwordEncoder.matches(rawPassword, get(id).getPassword());
     }
 }

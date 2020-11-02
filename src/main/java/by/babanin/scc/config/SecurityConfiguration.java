@@ -27,8 +27,8 @@ public class SecurityConfiguration extends WebSecurityConfigurerAdapter {
         http
                 .authorizeRequests()
                     .antMatchers("/registration").not().fullyAuthenticated()
-                    .antMatchers("/css/**").not().fullyAuthenticated()
-                    .antMatchers("/js/**").not().fullyAuthenticated()
+                    .antMatchers("/css/**").permitAll()
+                    .antMatchers("/js/**").permitAll()
                     .antMatchers("/admin/**").hasRole(Role.ADMIN.getAuthority())
                     .anyRequest().authenticated()
                 .and()

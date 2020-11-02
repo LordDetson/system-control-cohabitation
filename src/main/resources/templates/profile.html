@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org">
+<head>
+    <th:block th:insert="~{bootstrap/insertStylesheet :: css}"/>
+    <title>Your Profile</title>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <div class="card-header">
+            <h1 class="h3 mb-3 font-weight-normal">Profile Properties</h1>
+        </div>
+        <div class="card-body">
+            <div class="row" th:if="${message != null}">
+                <div class="col alert alert-danger" role="alert">
+                    <span th:text="${message}"/>
+                </div>
+            </div>
+            <h5 class="card-title">[[${userForm.username}]]</h5>
+            <h6 class="card-subtitle mb-2 text-muted">[[${userForm.getFullName()}]]</h6>
+            <p class="card-text">
+                Email: [[${userForm.email}]]
+                <br>
+                Default currency: [[${userForm.currency}]]
+            </p>
+            <th:block th:if="${actionEnable}">
+                <a th:href="@{/profile/{id}/edit(id=${id})}" class="btn btn-primary">Edit</a>
+                <a th:href="@{/profile/{id}/update-password(id=${id})}" class="btn btn-primary">Update password</a>
+            </th:block>
+        </div>
+    </div>
+</div>
+<th:block th:insert="~{bootstrap/insertStylesheet :: js}"/>
+</body>
+</html>

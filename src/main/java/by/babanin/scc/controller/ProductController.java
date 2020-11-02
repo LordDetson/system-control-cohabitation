@@ -39,6 +39,7 @@ public class ProductController {
             @AuthenticationPrincipal User user,
             Model model
     ) {
+        model.addAttribute("id", user.getId());
         model.addAttribute("fullName", user.getFullName());
         model.addAttribute("productForm", new ProductForm());
         model.addAttribute("products", productRepository.findAll());

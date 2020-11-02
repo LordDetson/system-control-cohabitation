@@ -27,7 +27,7 @@ public class AdminController {
             @RequestParam(required = true, defaultValue = "") String action
     ) {
         if (action.equals("delete")){
-            userService.deleteUser(userId);
+            userService.delete(userId);
         }
         return "redirect:/admin";
     }

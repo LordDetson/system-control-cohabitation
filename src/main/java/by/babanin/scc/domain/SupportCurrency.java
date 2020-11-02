@@ -19,4 +19,14 @@ public enum SupportCurrency {
     public CurrencyUnit get() {
         return currency;
     }
+
+    public static SupportCurrency find(CurrencyUnit currency) {
+        for (SupportCurrency supportCurrency : SupportCurrency.values()) {
+            if (currency.equals(supportCurrency.get())) {
+                return supportCurrency;
+            }
+        }
+        assert false : currency.getCurrencyCode() + " isn't support";
+        return null;
+    }
 }
