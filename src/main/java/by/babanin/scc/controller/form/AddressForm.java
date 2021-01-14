@@ -8,19 +8,40 @@ import org.springframework.util.StringUtils;
 @Getter
 @Setter
 @Builder
-@NoArgsConstructor
+@NoArgsConstructor(force = true)
 @AllArgsConstructor
+@RequiredArgsConstructor
 public class AddressForm {
+
     Long id;
+
+    @NonNull
     String country;
+
+    @NonNull
     String city;
+
+    @NonNull
     String area;
+
+    @NonNull
     String street;
+
+    @NonNull
     Short houseNumber;
+
     String hullSymbol;
+
+    @NonNull
     Short roomNumber;
+
+    @NonNull
     Byte downstairsNumber;
+
+    @NonNull
     Byte floorNumber;
+
+    @NonNull
     String postcode;
 
     public String getFormattedAddress() {

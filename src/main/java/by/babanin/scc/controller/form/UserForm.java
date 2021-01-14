@@ -2,24 +2,41 @@ package by.babanin.scc.controller.form;
 
 import by.babanin.scc.domain.SupportCurrency;
 import lombok.*;
+import lombok.experimental.FieldDefaults;
 
 import java.util.StringJoiner;
 
+@FieldDefaults(level = AccessLevel.PRIVATE)
 @Getter
 @Setter
 @Builder
 @AllArgsConstructor
-@NoArgsConstructor
+@NoArgsConstructor(force = true)
+@RequiredArgsConstructor
 public class UserForm {
-    private Long id;
-    private String firstName;
-    private String lastName;
-    private String username;
-    private String email;
-    private String password;
-    private String passwordConfirm;
-    private String oldPassword;
-    private SupportCurrency currency;
+
+    Long id;
+
+    @NonNull
+    String firstName;
+
+    @NonNull
+    String lastName;
+
+    @NonNull
+    String username;
+
+    @NonNull
+    String email;
+
+    String password;
+
+    String passwordConfirm;
+
+    String oldPassword;
+
+    @NonNull
+    SupportCurrency currency;
 
     public String getFullName() {
         return new StringJoiner(" ")
