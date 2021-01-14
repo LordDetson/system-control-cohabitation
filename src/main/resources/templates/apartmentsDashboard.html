@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:insert="~{bootstrap/insertStylesheet :: css}"/>
+    <title>[[${title}]]</title>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <div class="card-header">
+            <h1 class="h3 mb-3 font-weight-normal">[[${title}]]</h1>
+        </div>
+        <div class="card-body">
+            <h5 th:if="${warningMessage}" class="card-title">[[${warningMessage}]]</h5>
+            <div class="row-cols-1" th:unless="${warningMessage}">
+                <div class="card mb-4" th:each="apartment : ${apartments}">
+                    <div class="card-body">
+                        <h5 class="card-title">[[${apartment.getFormattedAddress()}]]</h5>
+                        <div class="card-text">
+                            <dl class="row">
+                                <dt class="col-sm-2">Country:</dt>
+                                <dd class="col-sm-10">[[${apartment.address.country}]]</dd>
+                                <dt class="col-sm-2">City:</dt>
+                                <dd class="col-sm-10">[[${apartment.address.city}]]</dd>
+                                <dt class="col-sm-2">Area:</dt>
+                                <dd class="col-sm-10">[[${apartment.address.area}]]</dd>
+                                <dt class="col-sm-2">Street:</dt>
+                                <dd class="col-sm-10">[[${apartment.address.street}]]</dd>
+                                <dt class="col-sm-2">House:</dt>
+                                <dd class="col-sm-10">[[${apartment.address.houseNumber}]]</dd>
+                                <dt class="col-sm-2" th:unless="${#strings.isEmpty(apartment.address.hullSymbol)}">Hull symbol:</dt>
+                                <dd class="col-sm-10" th:unless="${#strings.isEmpty(apartment.address.hullSymbol)}">[[${apartment.address.hullSymbol}]]</dd>
+                                <dt class="col-sm-2">Room:</dt>
+                                <dd class="col-sm-10">[[${apartment.address.roomNumber}]]</dd>
+                                <dt class="col-sm-2">Downstairs:</dt>
+                                <dd class="col-sm-10">[[${apartment.address.downstairsNumber}]]</dd>
+                                <dt class="col-sm-2">Floor:</dt>
+                                <dd class="col-sm-10">[[${apartment.address.floorNumber}]]</dd>
+                                <dt class="col-sm-2">Postcode:</dt>
+                                <dd class="col-sm-10">[[${apartment.address.postcode}]]</dd>
+                            </dl>
+                        </div>
+                        <div class="row">
+                            <div class="col">
+                                <a class="btn btn-success" th:href="@{/apartments/{id}/edit(id=${apartment.id})}">Edit</a>
+                                <a class="btn btn-danger" th:href="@{/apartments/{id}/delete(id=${apartment.id})}">Delete</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block th:insert="~{bootstrap/insertStylesheet :: js}"/>
+<script type="text/javascript" th:src="@{js/apartmentsDashboard.js}"></script>
+</body>
+</html>

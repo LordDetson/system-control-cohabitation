@@ -2,7 +2,9 @@ create sequence hibernate_sequence start 1 increment 1;
 create table address
 (
     id                int8        not null,
+    area              varchar(50) not null,
     city              varchar(50) not null,
+    country           varchar(50) not null,
     downstairs_number int2        not null,
     floor_number      int2        not null,
     house_number      int2        not null,

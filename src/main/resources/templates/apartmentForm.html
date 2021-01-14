@@ -1,0 +1,84 @@
+    <!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:insert="~{bootstrap/insertStylesheet :: css}"/>
+    <title>[[${title}]]</title>
+</head>
+<body>
+<div class="container">
+    <div class="row">
+        <div class="col">
+            <h1 class="h3 mb-3 font-weight-normal">[[${title}]]</h1>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <form action="#" th:action="@{/apartments/{url}(url=${urlAction})}" th:object="${addressForm}" method="post">
+                <div class="form-group row">
+                    <label for="country" class="col-sm-2 col-form-label">Country:</label>
+                    <div class="col-sm-10">
+                        <input id="country" class="form-control" type="text" th:field="*{country}" th:value="*{country}" required autofocus>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label for="city" class="col-sm-2 col-form-label">City:</label>
+                    <div class="col-sm-10">
+                        <input id="city" class="form-control" type="text" th:field="*{city}" th:value="*{city}" required>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label for="area" class="col-sm-2 col-form-label">Area:</label>
+                    <div class="col-sm-10">
+                        <input id="area" class="form-control" type="text" th:field="*{area}" th:value="*{area}" required>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label for="street" class="col-sm-2 col-form-label">Street:</label>
+                    <div class="col-sm-10">
+                        <input id="street" class="form-control" type="text" th:field="*{street}" th:value="*{street}" required>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label for="houseNumber" class="col-sm-2 col-form-label">House number:</label>
+                    <div class="col-sm-10">
+                        <input id="houseNumber" class="form-control" type="number" th:field="*{houseNumber}" th:value="*{houseNumber}" required>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label for="hullSymbol" class="col-sm-2 col-form-label">Hull symbol:</label>
+                    <div class="col-sm-10">
+                        <input id="hullSymbol" class="form-control" type="text" th:field="*{hullSymbol}" th:value="*{hullSymbol}">
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label for="roomNumber" class="col-sm-2 col-form-label">Room number:</label>
+                    <div class="col-sm-10">
+                        <input id="roomNumber" class="form-control" type="number" th:field="*{roomNumber}" th:value="*{roomNumber}" required>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label for="downstairsNumber" class="col-sm-2 col-form-label">Downstairs number:</label>
+                    <div class="col-sm-10">
+                        <input id="downstairsNumber" class="form-control" type="number" th:field="*{downstairsNumber}" th:value="*{downstairsNumber}" required>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label for="floorNumber" class="col-sm-2 col-form-label">Floor number:</label>
+                    <div class="col-sm-10">
+                        <input id="floorNumber" class="form-control" type="number" th:field="*{floorNumber}" th:value="*{floorNumber}" required>
+                    </div>
+                </div>
+                <div class="form-group row">
+                    <label for="postcode" class="col-sm-2 col-form-label">Postcode:</label>
+                    <div class="col-sm-10">
+                        <input id="postcode" class="form-control" type="text" th:field="*{postcode}" th:value="*{postcode}" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-lg btn-primary btn-block">[[${textButton}]]</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+<th:block th:insert="~{bootstrap/insertStylesheet :: js}"/>
+</html>
