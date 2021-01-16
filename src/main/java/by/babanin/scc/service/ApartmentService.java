@@ -37,6 +37,10 @@ public class ApartmentService {
         apartmentRepository.save(apartment);
     }
 
+    public void save(Apartment apartment) {
+        apartmentRepository.save(apartment);
+    }
+
     public Set<Apartment> getAllByManager(User manager) {
         return getAllByManagers(Collections.singleton(manager));
     }

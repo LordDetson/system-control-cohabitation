@@ -42,6 +42,7 @@
                         </div>
                         <div class="row">
                             <div class="col">
+                                <a class="btn btn-success" th:href="@{/apartments/{id}/manage-cohabitants(id=${apartment.id})}">Manage Cohabitants</a>
                                 <a class="btn btn-success" th:href="@{/apartments/{id}/edit(id=${apartment.id})}">Edit</a>
                                 <a class="btn btn-danger" th:href="@{/apartments/{id}/delete(id=${apartment.id})}">Delete</a>
                             </div>

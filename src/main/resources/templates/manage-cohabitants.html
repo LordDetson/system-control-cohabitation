@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:insert="~{bootstrap/insertStylesheet :: css}"/>
+    <title>Manage Cohabitants</title>
+</head>
+<body>
+<div class="container">
+    <div class="row">
+        <div class="col-auto">
+            <a th:href="@{/apartments(type='MANAGED')}" class="btn btn-outline-secondary">&lt;</a>
+        </div>
+        <div class="col-auto">
+            <h1 class="h3 mb-3 font-weight-normal">Manage Cohabitants</h1>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <h6 class="h6 mb-3 font-weight-normal"><b>Current apartment:</b> [[${apartment.getFormattedAddress()}]]</h6>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <a class="btn btn-primary mb-3" th:href="@{/apartments/{id}/search-cohabitant(id=${apartment.id})}">Search and add</a>
+            <div class="alert alert-primary mt-3" th:unless="${#strings.isEmpty(warningMessage)}">
+                [[${warningMessage}]]
+            </div>
+            <table class="table table-striped" th:unless="${cohabitants.isEmpty()}">
+                <thead>
+                <tr>
+                    <th scope="col">
+                        <a th:href="@{/apartments/{id}/manage-cohabitants(id=${apartment.id},
+                        direction=${#strings.equals(currentDirection, 'ASC')} ? 'DESC' : 'ASC',
+                        fieldName='firstName')}">First Name</a>
+                    </th>
+                    <th scope="col">
+                        <a th:href="@{/apartments/{id}/manage-cohabitants(id=${apartment.id},
+                        direction=${#strings.equals(currentDirection, 'ASC')} ? 'DESC' : 'ASC',
+                        fieldName='lastName')}">Last Name</a>
+                    </th>
+                    <th scope="col">
+                        <a th:href="@{/apartments/{id}/manage-cohabitants(id=${apartment.id},
+                        direction=${#strings.equals(currentDirection, 'ASC')} ? 'DESC' : 'ASC',
+                        fieldName='username')}">Username</a>
+                    </th>
+                    <th scope="col">
+                        <a th:href="@{/apartments/{id}/manage-cohabitants(id=${apartment.id},
+                        direction=${#strings.equals(currentDirection, 'ASC')} ? 'DESC' : 'ASC',
+                        fieldName='email')}">Email</a>
+                    </th>
+                    <th scope="col">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="cohabitant : ${cohabitants}">
+                    <td th:text="${cohabitant.firstName}"></td>
+                    <td th:text="${cohabitant.lastName}"></td>
+                    <td th:text="${cohabitant.username}"></td>
+                    <td th:text="${cohabitant.email}"></td>
+                    <td>
+                        <a class="btn btn-danger"
+                           th:href="@{/apartments/{apartmentId}/manage-cohabitants/{cohabitantId}/delete
+                           (apartmentId=${apartment.id}, cohabitantId=${cohabitant.id})}">
+                            Delete
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="row" th:unless="${cohabitants.isEmpty()}">
+        <div class="col-2">
+            <b>Total rows: [[${totalElements}]]</b>
+        </div>
+        <div class="col" th:if="${totalPages > 1}">
+            <nav aria-label="Page navigation">
+                <ul class="pagination">
+                    <li class="page-item" th:classappend="${currentPage - 1 < 1} ? 'disabled'">
+                        <a class="page-link" th:href="@{/apartments/{id}/manage-cohabitants(id=${apartment.id}, number=${currentPage - 1},
+                        direction=${currentDirection}, fieldName=${currentFieldName})}" aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                    <th:block th:each="i : ${#numbers.sequence(1, totalPages)}">
+                        <li class="page-item" th:classappend="${currentPage == i} ? 'active'">
+                            <a class="page-link" th:href="@{/apartments/{id}/manage-cohabitants(id=${apartment.id}, number=${i},
+                        direction=${currentDirection}, fieldName=${currentFieldName})}">[[${i}]]</a>
+                        </li>
+                    </th:block>
+                    <li class="page-item" th:classappend="${currentPage + 1 > totalPages} ? 'disabled'">
+                        <a class="page-link" th:href="@{/apartments/{id}/manage-cohabitants(id=${apartment.id}, number=${currentPage + 1},
+                        direction=${currentDirection}, fieldName=${currentFieldName})}" aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+<th:block th:insert="~{bootstrap/insertStylesheet :: js}"/>
+</body>
+</html>

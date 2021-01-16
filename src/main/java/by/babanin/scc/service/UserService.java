@@ -1,9 +1,13 @@
 package by.babanin.scc.service;
 
+import by.babanin.scc.domain.Apartment;
 import by.babanin.scc.domain.Role;
 import by.babanin.scc.domain.User;
 import by.babanin.scc.repository.UserRepository;
 import by.babanin.scc.service.exception.UserIdNotFoundException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -90,5 +94,19 @@ public class UserService implements UserDetailsService {
 
     public boolean matchesPassword(CharSequence rawPassword, Long id) {
         return passwordEncoder.matches(rawPassword, get(id).getPassword());
+    }
+
+    public Set<User> getCohabitantsByApartment(Apartment apartment) {
+        return userRepository.findByApartments(apartment);
+    }
+
+    public Page<User> getCohabitantsByApartment(Apartment apartment, int number, int size, Sort.Direction direction, String fieldName) {
+        PageRequest pageRequest = PageRequest.of(number - 1, size, direction, fieldName);
+        return userRepository.findByApartments(apartment, pageRequest);
+    }
+
+    public Page<User> getUsersPage(String usernameOrEmail, int number, int size, Sort.Direction direction, String fieldName) {
+        PageRequest pageRequest = PageRequest.of(number - 1, size, direction, fieldName);
+        return userRepository.findByUsernameContainsOrEmailContains(usernameOrEmail, usernameOrEmail, pageRequest);
     }
 }

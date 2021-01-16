@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:insert="~{bootstrap/insertStylesheet :: css}"/>
+    <title>Search Cohabitant</title>
+</head>
+<body>
+<div class="container">
+    <div class="row">
+        <div class="col-auto">
+            <a th:href="@{/apartments/{id}/manage-cohabitants(id=${apartment.id})}" class="btn btn-outline-secondary">&lt;</a>
+        </div>
+        <div class="col-auto">
+            <h1 class="h3 mb-3 font-weight-normal">Search Cohabitant</h1>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <h6 class="h6 mb-3 font-weight-normal"><b>Current apartment:</b> [[${apartment.getFormattedAddress()}]]</h6>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <form class="row mb-3" action="#" th:action="@{/apartments/{id}/search-cohabitant(id=${apartment.id})}"
+                  method="get">
+                <div class="col-sm-4">
+                    <input name="searchValue" class="form-control" type="text" placeholder="Username or Email" aria-label="Username or Emil" th:value="${currentSearchValue}" autofocus>
+                </div>
+                <div class="col-auto">
+                    <button class="btn btn-primary" type="submit">Search</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col">
+            <div class="alert alert-primary mt-3" th:unless="${#strings.isEmpty(warningMessage)}">
+                [[${warningMessage}]]
+            </div>
+            <table class="table table-striped" th:unless="${users.isEmpty()}">
+                <thead>
+                <tr>
+                    <th scope="col">
+                        <a th:href="@{/apartments/{id}/search-cohabitant(id=${apartment.id},
+                        direction=${#strings.equals(currentDirection, 'ASC')} ? 'DESC' : 'ASC',
+                        fieldName='username', searchValue=${currentSearchValue})}">Username</a>
+                    </th>
+                    <th scope="col">
+                        <a th:href="@{/apartments/{id}/search-cohabitant(id=${apartment.id},
+                        direction=${#strings.equals(currentDirection, 'ASC')} ? 'DESC' : 'ASC',
+                        fieldName='firstName', searchValue=${currentSearchValue})}">First Name</a>
+                    </th>
+                    <th scope="col">
+                        <a th:href="@{/apartments/{id}/search-cohabitant(id=${apartment.id},
+                        direction=${#strings.equals(currentDirection, 'ASC')} ? 'DESC' : 'ASC',
+                        fieldName='lastName', searchValue=${currentSearchValue})}">Last Name</a>
+                    </th>
+                    <th scope="col">
+                        <a th:href="@{/apartments/{id}/search-cohabitant(id=${apartment.id},
+                        direction=${#strings.equals(currentDirection, 'ASC')} ? 'DESC' : 'ASC',
+                        fieldName='email', searchValue=${currentSearchValue})}">Email</a>
+                    </th>
+                    <th scope="col">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="user : ${users}">
+                    <td th:text="${user.username}"></td>
+                    <td th:text="${user.firstName}"></td>
+                    <td th:text="${user.lastName}"></td>
+                    <td th:text="${user.email}"></td>
+                    <td>
+                        <a class="btn btn-success"
+                           th:href="@{/apartments/{apartmentId}/search-cohabitant/{cohabitantId}/add
+                           (apartmentId=${apartment.id}, cohabitantId=${user.id})}">
+                            Add
+                        </a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="row" th:unless="${users.isEmpty()}">
+        <div class="col-2">
+            <b>Total rows: [[${totalElements}]]</b>
+        </div>
+        <div class="col" th:if="${totalPages > 1}">
+            <nav aria-label="Page navigation">
+                <ul class="pagination">
+                    <li class="page-item" th:classappend="${currentPage - 1 < 1} ? 'disabled'">
+                        <a class="page-link" th:href="@{/apartments/{id}/search-cohabitant(id=${apartment.id}, number=${currentPage - 1},
+                        direction=${currentDirection}, fieldName=${currentFieldName}, searchValue=${currentSearchValue})}" aria-label="Previous">
+                            <span aria-hidden="true">&laquo;</span>
+                        </a>
+                    </li>
+                    <th:block th:each="i : ${#numbers.sequence(1, totalPages)}">
+                        <li class="page-item" th:classappend="${currentPage == i} ? 'active'">
+                            <a class="page-link" th:href="@{/apartments/{id}/search-cohabitant(id=${apartment.id}, number=${i},
+                        direction=${currentDirection}, fieldName=${currentFieldName}, searchValue=${currentSearchValue})}">[[${i}]]</a>
+                        </li>
+                    </th:block>
+                    <li class="page-item" th:classappend="${currentPage + 1 > totalPages} ? 'disabled'">
+                        <a class="page-link" th:href="@{/apartments/{id}/search-cohabitant(id=${apartment.id}, number=${currentPage + 1},
+                        direction=${currentDirection}, fieldName=${currentFieldName}, searchValue=${currentSearchValue})}" aria-label="Next">
+                            <span aria-hidden="true">&raquo;</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+<th:block th:insert="~{bootstrap/insertStylesheet :: js}"/>
+</body>
+</html>
