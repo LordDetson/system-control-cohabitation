@@ -1,4 +1,4 @@
-package by.babanin.scc.controller.form;
+package by.babanin.scc.domain.dto;
 
 import lombok.*;
 import lombok.experimental.FieldDefaults;
@@ -11,7 +11,7 @@ import org.springframework.util.StringUtils;
 @NoArgsConstructor(force = true)
 @AllArgsConstructor
 @RequiredArgsConstructor
-public class AddressForm {
+public class AddressDto {
 
     Long id;
 

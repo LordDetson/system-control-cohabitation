@@ -1,8 +1,8 @@
 package by.babanin.scc.controller;
 
 import by.babanin.scc.controller.converter.FormEntityConverter;
-import by.babanin.scc.controller.form.AddressForm;
-import by.babanin.scc.controller.form.ApartmentForm;
+import by.babanin.scc.domain.dto.AddressDto;
+import by.babanin.scc.domain.dto.ApartmentDto;
 import by.babanin.scc.domain.Address;
 import by.babanin.scc.domain.Apartment;
 import by.babanin.scc.domain.User;
@@ -14,20 +14,19 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/apartments")
 public class ApartmentController {
 
     private final ApartmentService apartmentService;
-    private final FormEntityConverter<AddressForm, Address> addressConverter;
-    private final FormEntityConverter<ApartmentForm, Apartment> apartmentConverter;
+    private final FormEntityConverter<AddressDto, Address> addressConverter;
+    private final FormEntityConverter<ApartmentDto, Apartment> apartmentConverter;
 
     public ApartmentController(
             ApartmentService apartmentService,
-            FormEntityConverter<AddressForm, Address> addressConverter,
-            FormEntityConverter<ApartmentForm, Apartment> apartmentConverter
+            FormEntityConverter<AddressDto, Address> addressConverter,
+            FormEntityConverter<ApartmentDto, Apartment> apartmentConverter
     ) {
         this.apartmentService = apartmentService;
         this.addressConverter = addressConverter;
@@ -44,13 +43,11 @@ public class ApartmentController {
         model.addAttribute("title", dashboardType.getTitle());
         model.addAttribute("edit", dashboardType.isEditApartments());
         Set<Apartment> apartments = apartmentService.getApartmentsByDashboardType(user, dashboardType);
-        Set<ApartmentForm> apartmentForms = apartments.stream()
-                .map(apartmentConverter::convertEntity)
-                .collect(Collectors.toSet());
+        Set<ApartmentDto> apartmentDtos = apartmentConverter.convertToDtoSet(apartments);
         if (apartments.isEmpty()) {
             model.addAttribute("warningMessage", dashboardType.getEmptyApartmentsMessage());
         } else {
-            model.addAttribute("apartments", apartmentForms);
+            model.addAttribute("apartments", apartmentDtos);
         }
         return "apartmentsDashboard";
     }
@@ -60,16 +57,16 @@ public class ApartmentController {
         model.addAttribute("title", "Create Apartment");
         model.addAttribute("urlAction", "add");
         model.addAttribute("textButton", "Create");
-        model.addAttribute("addressForm", new AddressForm());
+        model.addAttribute("address", new AddressDto());
         return "apartmentForm";
     }
 
     @PostMapping("/add")
     public String commitAdd(
-            @ModelAttribute AddressForm addressForm,
+            @ModelAttribute AddressDto addressDto,
             @AuthenticationPrincipal User user
     ) {
-        Address address = addressConverter.convertForm(addressForm);
+        Address address = addressConverter.convertToEntity(addressDto);
         apartmentService.save(address, user);
         return "redirect:/apartments?type=" + ApartmentDashboardType.MANAGED.name();
     }
@@ -79,21 +76,21 @@ public class ApartmentController {
             @PathVariable Long id,
             Model model
     ) {
-        AddressForm addressForm = addressConverter.convertEntity(apartmentService.get(id).getAddress());
+        AddressDto addressDto = addressConverter.convertToDto(apartmentService.get(id).getAddress());
         model.addAttribute("title", "Edit Apartment");
         model.addAttribute("urlAction", id + "/edit");
         model.addAttribute("textButton", "Save");
-        model.addAttribute("addressForm", addressForm);
+        model.addAttribute("address", addressDto);
         return "apartmentForm";
     }
 
     @PostMapping("/{id}/edit")
     public String commitEdit(
             @PathVariable Long id,
-            @ModelAttribute AddressForm addressForm,
+            @ModelAttribute AddressDto addressDto,
             @AuthenticationPrincipal User user
     ) {
-        Address address = addressConverter.convertForm(addressForm);
+        Address address = addressConverter.convertToEntity(addressDto);
         apartmentService.save(id, address, user);
         return "redirect:/apartments?type=" + ApartmentDashboardType.MANAGED.name();
     }

@@ -1,6 +1,6 @@
 package by.babanin.scc.controller;
 
-import by.babanin.scc.controller.form.ProductForm;
+import by.babanin.scc.domain.dto.ProductForm;
 import by.babanin.scc.domain.Product;
 import by.babanin.scc.domain.User;
 import by.babanin.scc.repository.ProductRepository;

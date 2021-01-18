@@ -1,4 +1,4 @@
-package by.babanin.scc.controller.form;
+package by.babanin.scc.domain.dto;
 
 import lombok.Getter;
 import lombok.Setter;

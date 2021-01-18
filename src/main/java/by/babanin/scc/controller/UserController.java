@@ -1,5 +1,9 @@
 package by.babanin.scc.controller;
 
+import by.babanin.scc.controller.converter.FormEntityConverter;
+import by.babanin.scc.domain.dto.UserDto;
+import by.babanin.scc.domain.User;
+import by.babanin.scc.service.UserService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -8,18 +12,13 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 
-import by.babanin.scc.controller.converter.FormEntityConverter;
-import by.babanin.scc.controller.form.UserForm;
-import by.babanin.scc.domain.User;
-import by.babanin.scc.service.UserService;
-
 @Controller
 public class UserController {
 
     private final UserService userService;
-    private final FormEntityConverter<UserForm, User> userConverter;
+    private final FormEntityConverter<UserDto, User> userConverter;
 
-    public UserController(UserService userService, FormEntityConverter<UserForm, User> userConverter) {
+    public UserController(UserService userService, FormEntityConverter<UserDto, User> userConverter) {
         this.userService = userService;
         this.userConverter = userConverter;
     }
@@ -31,20 +30,20 @@ public class UserController {
     }
 
     private void addEmptyUserForm(Model model) {
-        model.addAttribute("userForm", new UserForm());
+        model.addAttribute("user", new UserDto());
     }
 
     @PostMapping("/registration")
     public String commitRegister(
-            @ModelAttribute UserForm userForm,
+            @ModelAttribute UserDto userDto,
             Model model
     ) {
-        if(!userForm.getPassword().equals(userForm.getPasswordConfirm())) {
-            return ControllerUtils.revertWithMessage(userForm, model, "Password not confirmed", "registration");
+        if(!userDto.getPassword().equals(userDto.getPasswordConfirm())) {
+            return ControllerUtils.revertWithMessage(userDto, model, "Password not confirmed", "registration");
         }
-        User user = userConverter.convertForm(userForm);
+        User user = userConverter.convertToEntity(userDto);
         if(!userService.add(user)) {
-            return ControllerUtils.revertWithMessage(userForm, model, userForm.getUsername() + " username exist!", "registration");
+            return ControllerUtils.revertWithMessage(userDto, model, userDto.getUsername() + " username exist!", "registration");
         }
         return "redirect:/login";
     }
@@ -55,8 +54,9 @@ public class UserController {
             @AuthenticationPrincipal User currentUser,
             Model model
     ) {
+        User user = userService.get(id);
         model.addAttribute("actionEnable", currentUser.equalsId(id) || currentUser.isAdmin());
-        ControllerUtils.addUserForm(model, userConverter, userService.get(id));
+        model.addAttribute("user", userConverter.convertToDto(user));
         return "profile";
     }
 
@@ -69,7 +69,8 @@ public class UserController {
         if(validateAccess(id, currentUser)) {
             return ControllerUtils.accessDenied(model);
         } else {
-            ControllerUtils.addUserForm(model, userConverter, userService.get(id));
+            User user = userService.get(id);
+            model.addAttribute("user", userConverter.convertToDto(user));
         }
         return "editUser";
     }
@@ -77,15 +78,15 @@ public class UserController {
     @PostMapping("/profile/{id}/edit")
     public String commitEdit(
             @PathVariable Long id,
-            @ModelAttribute UserForm userForm,
+            @ModelAttribute UserDto userDto,
             @AuthenticationPrincipal User currentUser,
             Model model
     ) {
         if(validateAccess(id, currentUser)) {
             return ControllerUtils.accessDenied(model);
         }
-        if(!userService.updateWithoutPasswordAndRole(userConverter.convertForm(userForm))) {
-            return ControllerUtils.revertWithMessage(userForm, model, userForm.getUsername() + " username exist!", "editUser");
+        if(!userService.updateWithoutPasswordAndRole(userConverter.convertToEntity(userDto))) {
+            return ControllerUtils.revertWithMessage(userDto, model, userDto.getUsername() + " username exist!", "editUser");
         }
         return "redirect:/profile/" + id;
     }
@@ -99,7 +100,8 @@ public class UserController {
         if(validateAccess(id, currentUser)) {
             return ControllerUtils.accessDenied(model);
         }
-        ControllerUtils.addUserForm(model, userConverter, userService.get(id));
+        User user = userService.get(id);
+        model.addAttribute("user", userConverter.convertToDto(user));
         model.addAttribute("type", currentUser.isAdmin() ? UpdatePasswordType.ADMIN : UpdatePasswordType.USER);
         return "passwordForm";
     }
@@ -107,16 +109,16 @@ public class UserController {
     @PostMapping("/profile/{id}/update-password")
     public String commitUpdatePassword(
             @PathVariable Long id,
-            @ModelAttribute UserForm userForm,
+            @ModelAttribute UserDto userDto,
             @AuthenticationPrincipal User currentUser,
             Model model
     ) {
-        String result = validatePasswordUpdate(id, userForm, currentUser, model);
+        String result = validatePasswordUpdate(id, userDto, currentUser, model);
         if(result != null) {
             model.addAttribute("type", currentUser.isAdmin() ? UpdatePasswordType.ADMIN : UpdatePasswordType.USER);
             return result;
         }
-        userService.updatePassword(id, userForm.getPassword());
+        userService.updatePassword(id, userDto.getPassword());
         return "redirect:/profile/" + id;
     }
 
@@ -124,15 +126,15 @@ public class UserController {
         return !(currentUser.equalsId(id) || currentUser.isAdmin());
     }
 
-    private String validatePasswordUpdate(Long id, UserForm userForm, User currentUser, Model model) {
+    private String validatePasswordUpdate(Long id, UserDto userDto, User currentUser, Model model) {
         if(validateAccess(id, currentUser)) {
             return ControllerUtils.accessDenied(model);
         }
-        if(!userForm.getPassword().equals(userForm.getPasswordConfirm())) {
-            return ControllerUtils.revertWithMessage(userForm, model, "Password not confirmed", "passwordForm");
+        if(!userDto.getPassword().equals(userDto.getPasswordConfirm())) {
+            return ControllerUtils.revertWithMessage(userDto, model, "Password not confirmed", "passwordForm");
         }
-        if(!currentUser.isAdmin() && !userService.matchesPassword(userForm.getOldPassword(), id)) {
-            return ControllerUtils.revertWithMessage(userForm, model, "Old password isn't correct", "passwordForm");
+        if(!currentUser.isAdmin() && !userService.matchesPassword(userDto.getOldPassword(), id)) {
+            return ControllerUtils.revertWithMessage(userDto, model, "Old password isn't correct", "passwordForm");
         }
         return null;
     }

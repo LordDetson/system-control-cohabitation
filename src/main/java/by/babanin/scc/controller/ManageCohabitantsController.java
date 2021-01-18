@@ -1,8 +1,8 @@
 package by.babanin.scc.controller;
 
 import by.babanin.scc.controller.converter.FormEntityConverter;
-import by.babanin.scc.controller.form.ApartmentForm;
-import by.babanin.scc.controller.form.UserForm;
+import by.babanin.scc.domain.dto.ApartmentDto;
+import by.babanin.scc.domain.dto.UserDto;
 import by.babanin.scc.domain.Apartment;
 import by.babanin.scc.domain.User;
 import by.babanin.scc.resource.ApartmentResource;
@@ -24,7 +24,6 @@ import org.springframework.web.servlet.ModelAndView;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/apartments")
@@ -35,14 +34,14 @@ public class ManageCohabitantsController {
     private final UserService userService;
     private final ApartmentService apartmentService;
     private final CohabitantService cohabitantService;
-    private final FormEntityConverter<ApartmentForm, Apartment> apartmentConverter;
-    private final FormEntityConverter<UserForm, User> userConverter;
+    private final FormEntityConverter<ApartmentDto, Apartment> apartmentConverter;
+    private final FormEntityConverter<UserDto, User> userConverter;
 
     public ManageCohabitantsController(UserService userService,
                                        ApartmentService apartmentService,
                                        CohabitantService cohabitantService,
-                                       FormEntityConverter<ApartmentForm, Apartment> apartmentConverter,
-                                       FormEntityConverter<UserForm, User> userConverter) {
+                                       FormEntityConverter<ApartmentDto, Apartment> apartmentConverter,
+                                       FormEntityConverter<UserDto, User> userConverter) {
         this.userService = userService;
         this.apartmentService = apartmentService;
         this.cohabitantService = cohabitantService;
@@ -60,16 +59,13 @@ public class ManageCohabitantsController {
             Model model
     ) {
         Apartment apartment = apartmentService.get(id);
-        ApartmentForm apartmentForm = apartmentConverter.convertEntity(apartment);
+        ApartmentDto apartmentDto = apartmentConverter.convertToDto(apartment);
         Page<User> cohabitantsPage = userService.getCohabitantsByApartment(apartment, number, size, direction, fieldName);
         if (cohabitantsPage.isEmpty()) {
             model.addAttribute("warningMessage", ApartmentResource.HAS_NO_COHABITANTS.get());
         }
-        List<UserForm> cohabitants = cohabitantsPage.getContent().stream()
-                .map(userConverter::convertEntity)
-                .collect(Collectors.toList());
-        model.addAttribute("apartment", apartmentForm);
-        model.addAttribute("cohabitants", cohabitants);
+        model.addAttribute("apartment", apartmentDto);
+        model.addAttribute("cohabitants", userConverter.convertToDtoList(cohabitantsPage.getContent()));
         model.addAttribute("currentPage", number);
         model.addAttribute("totalPages", cohabitantsPage.getTotalPages());
         model.addAttribute("totalElements", cohabitantsPage.getTotalElements());
@@ -89,8 +85,8 @@ public class ManageCohabitantsController {
     ) {
         ModelAndView modelAndView = new ModelAndView("search-cohabitant");
         Apartment apartmentWithCohabitants = cohabitantService.getApartmentWithCohabitants(id);
-        ApartmentForm apartmentForm = apartmentConverter.convertEntity(apartmentWithCohabitants);
-        modelAndView.addObject("apartment", apartmentForm);
+        ApartmentDto apartmentDto = apartmentConverter.convertToDto(apartmentWithCohabitants);
+        modelAndView.addObject("apartment", apartmentDto);
         modelAndView.addObject("users", Collections.emptyList());
         if (StringUtils.isEmpty(searchValue)) {
             modelAndView.addObject("warningMessage", UserResource.ENTER_USERNAME.get());
@@ -103,10 +99,7 @@ public class ManageCohabitantsController {
             modelAndView.addObject("warningMessage", UserResource.NOT_FOUND.format(searchValue));
             return modelAndView;
         }
-        List<UserForm> userForms = users.stream()
-                .map(userConverter::convertEntity)
-                .collect(Collectors.toList());
-        modelAndView.addObject("users", userForms);
+        modelAndView.addObject("users", userConverter.convertToDtoList(users));
         modelAndView.addObject("currentPage", number);
         modelAndView.addObject("totalPages", userPage.getTotalPages());
         modelAndView.addObject("totalElements", users.size());

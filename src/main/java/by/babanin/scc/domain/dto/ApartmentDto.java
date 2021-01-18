@@ -1,9 +1,9 @@
-package by.babanin.scc.controller.form;
-
-import java.util.Set;
+package by.babanin.scc.domain.dto;
 
 import lombok.*;
 import lombok.experimental.FieldDefaults;
+
+import java.util.Set;
 
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Getter
@@ -12,16 +12,16 @@ import lombok.experimental.FieldDefaults;
 @NoArgsConstructor(force = true)
 @AllArgsConstructor
 @RequiredArgsConstructor
-public class ApartmentForm {
+public class ApartmentDto {
 
     Long id;
 
     @NonNull
-    AddressForm address;
+    AddressDto address;
 
-    Set<UserForm> managers;
+    Set<UserDto> managers;
 
-    Set<UserForm> cohabitants;
+    Set<UserDto> cohabitants;
 
     public String getFormattedAddress() {
         return address.getFormattedAddress();

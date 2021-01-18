@@ -1,4 +1,4 @@
-package by.babanin.scc.controller.form;
+package by.babanin.scc.domain.dto;
 
 import by.babanin.scc.domain.SupportCurrency;
 import lombok.*;
@@ -13,7 +13,7 @@ import java.util.StringJoiner;
 @AllArgsConstructor
 @NoArgsConstructor(force = true)
 @RequiredArgsConstructor
-public class UserForm {
+public class UserDto {
 
     Long id;
 

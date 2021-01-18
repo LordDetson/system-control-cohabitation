@@ -18,7 +18,7 @@
     </div>
     <div class="row">
         <div class="col">
-            <form action="#" th:action="@{/profile/{id}/edit(id=${userForm.id})}" th:object="${userForm}" method="post">
+            <form action="#" th:action="@{/profile/{id}/edit(id=${user.id})}" th:object="${user}" method="post">
                 <div class="form-group row">
                     <label for="firstName" class="col-sm-2 col-form-label">First name:</label>
                     <div class="col-sm-10">
