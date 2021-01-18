@@ -67,7 +67,7 @@ public class ApartmentController {
             @AuthenticationPrincipal User user
     ) {
         Address address = addressConverter.convertToEntity(addressDto);
-        apartmentService.save(address, user);
+        apartmentService.add(address, user);
         return "redirect:/apartments?type=" + ApartmentDashboardType.MANAGED.name();
     }
 
@@ -87,11 +87,10 @@ public class ApartmentController {
     @PostMapping("/{id}/edit")
     public String commitEdit(
             @PathVariable Long id,
-            @ModelAttribute AddressDto addressDto,
-            @AuthenticationPrincipal User user
+            @ModelAttribute AddressDto addressDto
     ) {
         Address address = addressConverter.convertToEntity(addressDto);
-        apartmentService.save(id, address, user);
+        apartmentService.updateAddress(id, address);
         return "redirect:/apartments?type=" + ApartmentDashboardType.MANAGED.name();
     }
 
