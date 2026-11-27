@@ -1,6 +1,6 @@
 package by.babanin.scc.controller;
 
-import by.babanin.scc.domain.dto.ProductForm;
+import by.babanin.scc.domain.dto.ProductDto;
 import by.babanin.scc.domain.Product;
 import by.babanin.scc.domain.User;
 import by.babanin.scc.repository.ProductRepository;
@@ -22,13 +22,13 @@ public class ProductController {
 
     @PostMapping("/products/add")
     public String add(
-            @ModelAttribute ProductForm productForm,
+            @ModelAttribute ProductDto productDto,
             @AuthenticationPrincipal User user
     ) {
         Product product = Product.builder()
-                .name(productForm.getName())
-                .quantity(productForm.getQuantity())
-                .cost(Money.of(productForm.getCost(), user.getCurrency()))
+                .name(productDto.getName())
+                .quantity(productDto.getQuantity())
+                .cost(Money.of(productDto.getDCost(), user.getCurrency()))
                 .build();
         productRepository.save(product);
         return "redirect:/products";
@@ -41,7 +41,7 @@ public class ProductController {
     ) {
         model.addAttribute("id", user.getId());
         model.addAttribute("fullName", user.getFullName());
-        model.addAttribute("productForm", new ProductForm());
+        model.addAttribute("productForm", new ProductDto());
         model.addAttribute("products", productRepository.findAll());
         return "products";
     }

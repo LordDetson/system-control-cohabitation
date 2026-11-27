@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <th:block th:insert="~{bootstrap/insertStylesheet :: css}"/>
+    <title>Orders</title>
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <div class="card-header">
+            <h1 class="h3 mb-3 font-weight-normal">Orders</h1>
+        </div>
+        <div class="card-body">
+            <h5 th:if="${warningMessage}" class="card-title">[[${warningMessage}]]</h5>
+            <div class="row-cols-1" th:unless="${orders.isEmpty()}">
+                <div class="card mb-4" th:each="order : ${orders}">
+                    <div class="card-body">
+                        <h5 class="card-title">[[${apartment.id}]]</h5>
+                        <div class="card-text">
+                            <table class="table table-striped">
+                                <thead>
+                                <tr>
+                                    <th scope="col">Name</th>
+                                    <th scope="col">Quantity</th>
+                                    <th scope="col">Cost</th>
+                                    <th scope="col">Owners</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="product : ${order.products}">
+                                    <td th:text="${product.name}"></td>
+                                    <td th:text="${product.quantity}"></td>
+                                    <td th:text="${product.getFormattedCost(#httpServletRequest.getLocale())}"></td>
+                                    <td th:text="${product.getFormattedOwners()}"></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="row" th:unless="${orders.isEmpty()}">
+                    <div class="col-2">
+                        <b>Total orders: [[${totalElements}]]</b>
+                    </div>
+                    <div class="col" th:if="${totalPages > 1}">
+                        <nav aria-label="Page navigation">
+                            <ul class="pagination">
+                                <li class="page-item" th:classappend="${currentPage - 1 < 1} ? 'disabled'">
+                                    <a class="page-link" th:href="@{/apartments/{id}/orders(id=${apartment.id}, number=${currentPage - 1},
+                        direction=${currentDirection}, fieldName=${currentFieldName})}" aria-label="Previous">
+                                        <span aria-hidden="true">&laquo;</span>
+                                    </a>
+                                </li>
+                                <th:block th:each="i : ${#numbers.sequence(1, totalPages)}">
+                                    <li class="page-item" th:classappend="${currentPage == i} ? 'active'">
+                                        <a class="page-link" th:href="@{/apartments/{id}/orders(id=${apartment.id}, number=${i},
+                        direction=${currentDirection}, fieldName=${currentFieldName})}">[[${i}]]</a>
+                                    </li>
+                                </th:block>
+                                <li class="page-item" th:classappend="${currentPage + 1 > totalPages} ? 'disabled'">
+                                    <a class="page-link" th:href="@{/apartments/{id}/orders(id=${apartment.id}, number=${currentPage + 1},
+                        direction=${currentDirection}, fieldName=${currentFieldName})}" aria-label="Next">
+                                        <span aria-hidden="true">&raquo;</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<th:block th:insert="~{bootstrap/insertStylesheet :: js}"/>
+</body>
+</html>

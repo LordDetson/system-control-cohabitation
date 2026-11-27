@@ -1,15 +1,8 @@
 package by.babanin.scc.config;
 
-import by.babanin.scc.controller.converter.AddressConverter;
-import by.babanin.scc.controller.converter.ApartmentConverter;
-import by.babanin.scc.controller.converter.FormEntityConverter;
-import by.babanin.scc.controller.converter.UserConverter;
-import by.babanin.scc.domain.dto.AddressDto;
-import by.babanin.scc.domain.dto.ApartmentDto;
-import by.babanin.scc.domain.dto.UserDto;
-import by.babanin.scc.domain.Address;
-import by.babanin.scc.domain.Apartment;
-import by.babanin.scc.domain.User;
+import by.babanin.scc.controller.converter.*;
+import by.babanin.scc.domain.*;
+import by.babanin.scc.domain.dto.*;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -38,5 +31,19 @@ public class AppConfig {
             FormEntityConverter<UserDto, User> userConverter
     ) {
         return new ApartmentConverter(addressConverter, userConverter);
+    }
+
+    @Bean
+    public FormEntityConverter<ProductDto, Product> productConverter() {
+        return new ProductConverter();
+    }
+
+    @Bean
+    public FormEntityConverter<OrderDto, Order> orderConverter(
+            FormEntityConverter<ProductDto, Product> productConverter,
+            FormEntityConverter<UserDto, User> userConverter,
+            FormEntityConverter<ApartmentDto, Apartment> apartmentConverter
+    ) {
+        return new OrderConverter(productConverter, userConverter, apartmentConverter);
     }
 }

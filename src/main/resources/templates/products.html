@@ -13,7 +13,7 @@
 </div>
 <div>
     <h4>Add product</h4>
-    <form action="#" th:action="@{/products/add}" th:object="${productForm}" method="post">
+    <form action="#" th:action="@{/products/add}" th:object="${productDto}" method="post">
         <label for="name">Name:</label>
         <input id="name" type="text" th:field="*{name}"/>
         <br>

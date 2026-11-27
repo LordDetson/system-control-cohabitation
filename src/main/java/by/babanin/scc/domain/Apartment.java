@@ -1,23 +1,12 @@
 package by.babanin.scc.domain;
 
+import lombok.*;
+import lombok.experimental.FieldDefaults;
+
+import javax.persistence.*;
 import java.util.Set;
 
-import javax.persistence.CascadeType;
-import javax.persistence.Entity;
-import javax.persistence.FetchType;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.JoinTable;
-import javax.persistence.ManyToMany;
-import javax.persistence.OneToOne;
-
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-
+@FieldDefaults(level = AccessLevel.PRIVATE)
 @Entity
 @Getter
 @Setter
@@ -28,11 +17,11 @@ public class Apartment {
 
     @Id
     @GeneratedValue
-    private Long id;
+    Long id;
 
     @OneToOne(cascade = CascadeType.ALL)
     @JoinColumn(name = "address_id", referencedColumnName = "id", nullable = false)
-    private Address address;
+    Address address;
 
     @ManyToMany(cascade = CascadeType.DETACH)
     @JoinTable(
@@ -40,7 +29,7 @@ public class Apartment {
             joinColumns = @JoinColumn(name = "apartment_id"),
             inverseJoinColumns = @JoinColumn(name = "user_id")
     )
-    private Set<User> managers;
+    Set<User> managers;
 
     @ManyToMany(cascade = CascadeType.DETACH)
     @JoinTable(
@@ -48,5 +37,5 @@ public class Apartment {
             joinColumns = @JoinColumn(name = "apartment_id"),
             inverseJoinColumns = @JoinColumn(name = "user_id")
     )
-    private Set<User> cohabitants;
+    Set<User> cohabitants;
 }
